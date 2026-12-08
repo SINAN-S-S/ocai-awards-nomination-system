@@ -1,0 +1,258 @@
+{
+  "info": {
+    "name": "OCAI Awards 2026 - MERN API",
+    "description": "Complete Postman collection for OCAI Awards 2026 Nomination & Management System.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "customerToken", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "awardId", "value": "" },
+    { "key": "nominationId", "value": "" },
+    { "key": "userId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register Customer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Elena Vance\",\n  \"email\": \"elena.vance@example.com\",\n  \"mobile\": \"+1-555-0123\",\n  \"password\": \"Password123\",\n  \"confirmPassword\": \"Password123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login Customer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"aarav.mehta@example.com\",\n  \"password\": \"Password123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login Admin",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@ocai-awards.example\",\n  \"password\": \"ChangeMeAdmin2026!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Current Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Awards (Public)",
+      "item": [
+        {
+          "name": "List Active Awards",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/awards?page=1&limit=10&isActive=true"
+          }
+        },
+        {
+          "name": "Get Award Details",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/awards/{{awardId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nominations (Customer)",
+      "item": [
+        {
+          "name": "Submit Nomination (18+)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/nominations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nominationType\": \"self\",\n  \"nomineeName\": \"Elena Vance\",\n  \"awardId\": \"{{awardId}}\",\n  \"ageGroup\": \"18+\",\n  \"mobile\": \"+1-555-0123\",\n  \"email\": \"elena.vance@example.com\",\n  \"socialMediaUrl\": \"https://linkedin.com/in/elena-vance-demo\",\n  \"biography\": \"Built community coding clinics serving 600 first-time learners across regional libraries.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Submit Nomination (8-17 With Guardian)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/nominations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nominationType\": \"someone_else\",\n  \"nomineeName\": \"Leo Vance\",\n  \"awardId\": \"{{awardId}}\",\n  \"ageGroup\": \"8-17\",\n  \"mobile\": \"+1-555-0188\",\n  \"email\": \"leo.vance@example.com\",\n  \"socialMediaUrl\": \"https://github.com/leo-vance-demo\",\n  \"biography\": \"Created an interactive robotics kit for middle school science fairs.\",\n  \"guardianDetails\": {\n    \"name\": \"Elena Vance\",\n    \"relationship\": \"Mother\",\n    \"mobile\": \"+1-555-0123\",\n    \"email\": \"elena.vance@example.com\"\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Customer Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": "{{baseUrl}}/nominations/dashboard"
+          }
+        },
+        {
+          "name": "Get My Nominations",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": "{{baseUrl}}/nominations/me?page=1&limit=10"
+          }
+        },
+        {
+          "name": "Get My Nomination Details",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": "{{baseUrl}}/nominations/{{nominationId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Admin Dashboard Stats",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/dashboard"
+          }
+        },
+        {
+          "name": "List All Nominations",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/nominations?page=1&limit=10"
+          }
+        },
+        {
+          "name": "Get Nomination Details",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/nominations/{{nominationId}}"
+          }
+        },
+        {
+          "name": "Accept / Reject Nomination",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/admin/nominations/{{nominationId}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Accepted\",\n  \"adminRemarks\": \"Verified portfolio and measurable community outcomes.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List All Awards (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/awards?page=1&limit=10"
+          }
+        },
+        {
+          "name": "Create Award",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/admin/awards",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Civic Tech Excellence Award\",\n  \"description\": \"Honors digital public-service platforms improving civic transparency.\",\n  \"eligibilityCriteria\": \"Open to builders with a deployed civic software tool.\",\n  \"isActive\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Award",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/admin/awards/{{awardId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isActive\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "List Users",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/users?page=1&limit=10"
+          }
+        },
+        {
+          "name": "Get User Details",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/users/{{userId}}"
+          }
+        },
+        {
+          "name": "Get User Nominations",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/users/{{userId}}/nominations?page=1&limit=10"
+          }
+        }
+      ]
+    }
+  ]
+}
+
