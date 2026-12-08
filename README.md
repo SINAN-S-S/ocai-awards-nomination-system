@@ -50,6 +50,7 @@ The application follows a modular client–server architecture:
 ```text
 ocai-awards-nomination-system/
 ├── backend/
+│   ├── api/
 │   ├── config/
 │   ├── controllers/
 │   ├── middleware/
@@ -60,10 +61,10 @@ ocai-awards-nomination-system/
 │   ├── tests/
 │   ├── utils/
 │   ├── validators/
-│   ├── .env.example
 │   ├── app.js
 │   ├── package.json
-│   └── server.js
+│   ├── server.js
+│   └── vercel.json
 ├── frontend/
 │   ├── src/
 │   │   ├── components/
@@ -75,19 +76,48 @@ ocai-awards-nomination-system/
 │   │   ├── routes/
 │   │   ├── services/
 │   │   ├── styles/
-│   │   ├── utils/
-│   │   ├── App.jsx
-│   │   └── main.jsx
-│   ├── .env.example
+│   │   └── utils/
+│   ├── App.jsx
+│   ├── main.jsx
 │   ├── index.html
 │   ├── package.json
+│   ├── vercel.json
 │   └── vite.config.js
 ├── docs/
-│   ├── API_DOCUMENTATION.md
-│   └── OCAI_Awards_2026.postman_collection.json
+│   ├── API_DOCUMENTATION.pdf
+│   ├── DATABASE_SCHEMA.pdf
+│   ├── INSTALLATION_AND_SETUP_GUIDE.pdf
+│   ├── PROJECT_OVERVIEW_AND_USER_GUIDE.pdf
+│   ├── SAMPLE_DATABASE_DATA.pdf
+│   ├── postman/
+│   │   ├── OCAI-Awards-API.postman_collection.json
+│   │   └── OCAI-Awards-Environment.postman_environment.json
+│   └── sample-data/
+│       ├── awards.sample.json
+│       ├── importSampleData.js
+│       ├── nominations.sample.json
+│       └── users.sample.json
 ├── .gitignore
 └── README.md
 ```
+
+---
+
+## Documentation
+
+Complete assessment documentation PDFs are stored in [`docs/`](./docs):
+
+| # | Document | Focus |
+|---|----------|-------|
+| 1 | [Project Overview & User Guide](./docs/PROJECT_OVERVIEW_AND_USER_GUIDE.pdf) | Purpose, MERN architecture, customer & admin guides, workflows, validation, responsive design, and security |
+| 2 | [Complete API Documentation](./docs/API_DOCUMENTATION.pdf) | All 21 verified REST endpoints across 9 groups, JWT auth flow, request/response specs, error codes, and Postman sequence |
+| 3 | [Database Schema & Design](./docs/DATABASE_SCHEMA.pdf) | Mongoose models (`users`, `awards`, `nominations`, `counters`, nested `guardianDetails`), indexes, bcrypt, and ER diagram |
+| 4 | [Sample Database Data & Import Guide](./docs/SAMPLE_DATABASE_DATA.pdf) | Fictional sample dataset walkthrough, relationships, business rules, local MongoDB import, and Compass verification |
+| 5 | [Installation & Setup Guide](./docs/INSTALLATION_AND_SETUP_GUIDE.pdf) | Prerequisites, verified package versions, environment setup, local run, tests, build, troubleshooting, and Vercel overview |
+
+### Supplementary Testing Resources
+- Postman Collection (v2.1): [docs/postman/OCAI-Awards-API.postman_collection.json](./docs/postman/OCAI-Awards-API.postman_collection.json)
+- Postman Environment: [docs/postman/OCAI-Awards-Environment.postman_environment.json](./docs/postman/OCAI-Awards-Environment.postman_environment.json)
 
 ---
 
@@ -97,6 +127,8 @@ ocai-awards-nomination-system/
 - **Award (`awards`):** `title` (unique), `description`, `eligibilityCriteria`, `isActive` (indexed), `createdAt`, `updatedAt`.
 - **Nomination (`nominations`):** `nominationId` (unique indexed, `OCAI-2026-XXXXX`), `userId` (ref `User`), `nominationType` (`self` | `someone_else`), `nomineeName`, `awardId` (ref `Award`), `ageGroup` (`8-17` | `18+`), `mobile`, `email`, `socialMediaUrl`, `biography`, `guardianDetails` (`name`, `relationship`, `mobile`, `email`), `status` (`Pending` | `Accepted` | `Rejected`), `adminRemarks`, `reviewedAt`, `reviewedBy`, `submittedAt`, `createdAt`, `updatedAt`. Unique compound index `{ userId: 1, awardId: 1 }`.
 - **Counter (`counters`):** Atomic sequence counter (`_id: "nomination_2026"`, `seq`) ensuring race-safe `OCAI-2026-XXXXX` ID generation.
+
+For full field types, validation rules, indexes, and an ER diagram, see [docs/DATABASE_SCHEMA.pdf](./docs/DATABASE_SCHEMA.pdf).
 
 ---
 
@@ -118,7 +150,7 @@ cd ocai-awards-nomination-system
 ## 8. Environment Configuration
 
 ### Backend (`backend/.env`)
-Copy `backend/.env.example` to `backend/.env` and update values:
+Create `backend/.env` with safe local or Atlas placeholders:
 
 ```env
 PORT=5000
@@ -135,7 +167,7 @@ ADMIN_PASSWORD=YourSecureAdminPassword2026!
 *(Note: Both `MONGO_URI` and `MONGODB_URI` are supported by the backend configuration and seeder.)*
 
 ### Frontend (`frontend/.env`)
-Copy `frontend/.env.example` to `frontend/.env`:
+Create `frontend/.env`:
 
 ```env
 VITE_API_URL=http://localhost:5000/api
@@ -174,13 +206,19 @@ npm run build
 
 ---
 
-## 11. Database Seeding
+## 11. Database Seeding & Sample Data
 
 Run the idempotent seeder to create the initial administrator account, 5 fictional customer accounts, 6 award categories (5 active, 1 archived/inactive), and 6 sample nominations across Pending, Accepted, and Rejected statuses:
 
 ```bash
 cd backend
 npm run seed
+```
+
+Standalone JSON sample datasets are also provided in `docs/sample-data/` (`users.sample.json`, `awards.sample.json`, `nominations.sample.json`). To import them into an isolated local development database (never run against production Atlas):
+
+```bash
+node docs/sample-data/importSampleData.js
 ```
 
 ---
@@ -194,10 +232,17 @@ npm run seed
 
 ---
 
-## 13. API Documentation
+## 13. API Documentation & Postman
 
-- Full REST endpoint reference: [docs/API_DOCUMENTATION.md](./docs/API_DOCUMENTATION.md)
-- Postman collection (import directly into Postman): [docs/OCAI_Awards_2026.postman_collection.json](./docs/OCAI_Awards_2026.postman_collection.json)
+- Complete REST API Reference (PDF): [docs/API_DOCUMENTATION.pdf](./docs/API_DOCUMENTATION.pdf)
+- Postman Collection (v2.1): [docs/postman/OCAI-Awards-API.postman_collection.json](./docs/postman/OCAI-Awards-API.postman_collection.json)
+- Postman Environment: [docs/postman/OCAI-Awards-Environment.postman_environment.json](./docs/postman/OCAI-Awards-Environment.postman_environment.json)
+
+### Importing into Postman
+1. Open Postman → **Import** → select both `OCAI-Awards-API.postman_collection.json` and `OCAI-Awards-Environment.postman_environment.json`.
+2. Select the **OCAI Awards 2026 - Local / Dev Environment** from the environment dropdown (top-right) and update `baseUrl` (`http://localhost:5000/api` locally or your deployed backend URL).
+3. Enter your configured `adminEmail` and `adminPassword` in the environment variables before running Admin login requests.
+4. Run **Register Customer** or **Login Customer** / **Login Admin** — test scripts automatically save `customerToken`, `adminToken`, `userId`, `awardId`, and `nominationId` into your active Postman environment.
 
 ---
 
@@ -218,14 +263,9 @@ Current test suites:
 
 ---
 
-## 15. Application Screenshots
+## 15. Application Screenshots & Media
 
-> Add captured screenshots from your local run or demonstration video before final submission:
-- `docs/screenshots/home-awards.png` – Home & Active Awards Landing Page
-- `docs/screenshots/customer-dashboard.png` – Customer Dashboard & Quota Summary
-- `docs/screenshots/nomination-form-guardian.png` – Dynamic Nomination Form (8–17 Guardian Section)
-- `docs/screenshots/admin-dashboard.png` – Admin Dashboard Statistics
-- `docs/screenshots/admin-nomination-review.png` – Admin Nomination Review & Decision Modal
+Application screenshots and walkthrough media are omitted from this repository; refer to [docs/PROJECT_OVERVIEW_AND_USER_GUIDE.pdf](./docs/PROJECT_OVERVIEW_AND_USER_GUIDE.pdf) for visual workflow and architecture diagrams.
 
 ---
 
